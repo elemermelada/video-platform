@@ -29,5 +29,25 @@ jobs:
       - name: Static analysis
         run: vendor/bin/phpstan analyse
 
+  tests:
+    name: Tests (PHP ${{ matrix.php-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      # Report every version's result, so one failure does not mask the others.
+      fail-fast: false
+      matrix:
+        php-version: ['8.4', '8.5', '8.6']
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php-version }}
+          coverage: none
+
+      - name: Install dependencies
+        uses: ramsey/composer-install@v3
+
       - name: Tests
         run: vendor/bin/phpunit
